@@ -14,6 +14,79 @@ let todos = [
 
 export const todosController = express.Router();
 
+/**
+ * @swagger
+ * tags:
+ *   name: Todos
+ *   description: Lista zadań trzymana w pamięci serwera (znika po restarcie)
+ */
+
+/**
+ * @swagger
+ * /api/todos:
+ *   get:
+ *     summary: Pobierz listę zadań
+ *     tags: [Todos]
+ *     responses:
+ *       200:
+ *         description: Lista zadań
+ *   post:
+ *     summary: Dodaj zadanie
+ *     tags: [Todos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [todo]
+ *             properties:
+ *               todo:
+ *                 type: string
+ *                 example: Kupić mleko
+ *     responses:
+ *       201:
+ *         description: Lista zadań po dodaniu
+ *       400:
+ *         description: Brak pola todo
+ * /api/todos/{id}:
+ *   parameters:
+ *     - in: path
+ *       name: id
+ *       required: true
+ *       schema:
+ *         type: integer
+ *   patch:
+ *     summary: Zmień treść zadania
+ *     tags: [Todos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [todo]
+ *             properties:
+ *               todo:
+ *                 type: string
+ *                 example: Kupić chleb
+ *     responses:
+ *       200:
+ *         description: Zmienione zadanie
+ *       400:
+ *         description: Brak pola todo
+ *       404:
+ *         description: Zadanie nie istnieje
+ *   delete:
+ *     summary: Usuń zadanie
+ *     tags: [Todos]
+ *     responses:
+ *       200:
+ *         description: Zadanie usunięte
+ *       404:
+ *         description: Zadanie nie istnieje
+ */
+
 todosController.get("/", (req: Request, res: Response) => {
 	res.status(StatusCodes.OK).send(todos);
 });

@@ -1,10 +1,10 @@
 import { body, validationResult } from 'express-validator';
-import { Request, Response, NextFunction } from 'express';
 
+const isFilledText = (value: unknown) => typeof value === 'string' && value !== '';
 
 export const validateItem = [
-  body('name').isString().notEmpty().withMessage('Nazwa jest wymagana'),
-  body('description').isString().notEmpty().withMessage('Opis jest wymagany'),
+  body('name').custom(isFilledText).withMessage('Nazwa jest wymagana'),
+  body('description').custom(isFilledText).withMessage('Opis jest wymagany'),
   body('price').isFloat({ min: 0 }).withMessage('Cena musi być liczbą nieujemną')
 ];
 

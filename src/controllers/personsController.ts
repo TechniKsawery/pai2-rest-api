@@ -140,10 +140,129 @@ export const deleteMe = async (req: Request, res: Response, next: NextFunction):
   }
 };
 
+/**
+ * @swagger
+ * tags:
+ *   name: Users
+ *   description: Konta użytkowników i logowanie (JWT)
+ */
 
+/**
+ * @swagger
+ * /api/users/register:
+ *   post:
+ *     summary: Zarejestruj konto
+ *     description: Zwraca token. Skopiuj go do okna „Authorize”, aby wywołać adresy /me.
+ *     tags: [Users]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password, firstName, lastName]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: jan@example.com
+ *               password:
+ *                 type: string
+ *                 minLength: 6
+ *                 example: haslo123
+ *               firstName:
+ *                 type: string
+ *                 example: Jan
+ *               lastName:
+ *                 type: string
+ *                 example: Kowalski
+ *     responses:
+ *       201:
+ *         description: Konto utworzone, w odpowiedzi token
+ *       400:
+ *         description: Błąd walidacji lub zajęty adres e-mail
+ */
 personsController.post('/register', authLimiter, validateRegister, validatePersonMiddleware, register);
+
+/**
+ * @swagger
+ * /api/users/login:
+ *   post:
+ *     summary: Zaloguj się
+ *     tags: [Users]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: jan@example.com
+ *               password:
+ *                 type: string
+ *                 example: haslo123
+ *     responses:
+ *       200:
+ *         description: Zalogowano, w odpowiedzi token
+ *       401:
+ *         description: Nieprawidłowy e-mail lub hasło
+ */
 personsController.post('/login', authLimiter, validateLogin, validatePersonMiddleware, login);
+
+/**
+ * @swagger
+ * /api/users/me:
+ *   get:
+ *     summary: Dane zalogowanego użytkownika
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Dane konta bez hasła
+ *       401:
+ *         description: Brak tokenu lub token nieprawidłowy
+ *   put:
+ *     summary: Zmień dane konta
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *                 example: Janusz
+ *               lastName:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *           example:
+ *             firstName: Janusz
+ *     responses:
+ *       200:
+ *         description: Dane zaktualizowane
+ *       400:
+ *         description: Błąd walidacji lub zajęty adres e-mail
+ *       401:
+ *         description: Brak tokenu lub token nieprawidłowy
+ *   delete:
+ *     summary: Usuń konto
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Konto usunięte
+ *       401:
+ *         description: Brak tokenu lub token nieprawidłowy
+ */
 personsController.get('/me', authMiddleware, getMe);
 personsController.put('/me', authMiddleware, validateUpdateMe, validatePersonMiddleware, updateMe);
 personsController.delete('/me', authMiddleware, deleteMe);
- 

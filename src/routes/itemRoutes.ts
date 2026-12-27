@@ -50,16 +50,23 @@ router.get('/', getItems);
  *         application/json:
  *           schema:
  *             type: object
+ *             required: [name, description, price]
  *             properties:
  *               name:
  *                 type: string
+ *                 example: Klawiatura
  *               description:
  *                 type: string
+ *                 example: Mechaniczna, układ polski
  *               price:
  *                 type: number
+ *                 minimum: 0
+ *                 example: 299.99
  *     responses:
  *       201:
  *         description: Przedmiot utworzony
+ *       400:
+ *         description: Błąd walidacji
  */
 router.post('/', validateItem, validateItemMiddleware, createItem);
 
@@ -103,16 +110,23 @@ router.get('/:id', getItem);
  *         application/json:
  *           schema:
  *             type: object
+ *             required: [name, description, price]
  *             properties:
  *               name:
  *                 type: string
+ *                 example: Klawiatura
  *               description:
  *                 type: string
+ *                 example: Mechaniczna, układ polski
  *               price:
  *                 type: number
+ *                 minimum: 0
+ *                 example: 299.99
  *     responses:
  *       200:
  *         description: Przedmiot zaktualizowany
+ *       400:
+ *         description: Błąd walidacji
  *       404:
  *         description: Przedmiot nie znaleziony
  */

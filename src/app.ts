@@ -8,12 +8,16 @@ import connectDB from './config/db';
 import { errorHandler } from './middleware/errorHandler';
 import { logMiddleware } from './middleware/logger';
 import dotenv from 'dotenv';
+import { assertJwtSecret } from './config/jwt';
 
 // Importy z przeniesionych modułów
 import { personsController } from './controllers/personsController';
 import { todosController } from './todo/controllers/todos.controller';
 
 dotenv.config();
+
+// Bez JWT_SECRET serwer nie wystartuje (brak domyślnego klucza)
+assertJwtSecret();
 
 const app = express();
 app.use(cors());

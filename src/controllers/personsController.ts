@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction, Router } from 'express';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/jwt';
 import { UserModel } from '../person/models/person.model';
 import { authMiddleware } from '../middleware/authMiddleware';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 export const personsController = Router();
 
@@ -26,7 +26,7 @@ export const register = async (req: Request, res: Response, next: NextFunction):
 
     await user.save();
 
-    const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '24h' });
+    const token = jwt.sign({ userId: user._id }, getJwtSecret(), { expiresIn: '24h' });
 
     res.status(201).json({
       message: 'Użytkownik został zarejestrowany',
@@ -59,7 +59,7 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
       return;
     }
 
-    const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '24h' });
+    const token = jwt.sign({ userId: user._id }, getJwtSecret(), { expiresIn: '24h' });
 
     res.json({
       message: 'Zalogowano pomyślnie',

@@ -51,7 +51,8 @@ Utwórz plik `.env` na podstawie `.env.example`:
 
 ```env
 PORT=5001
-MONGODB_URI=<twoj_uri_mongodb>
+MONGO_URI=<twoj_uri_mongodb>
+JWT_SECRET=<wymagany; wygeneruj: openssl rand -hex 32>
 ```
 
 > **Ważne:** nie commituj prawdziwych haseł/URI do repozytorium.

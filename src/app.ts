@@ -1,5 +1,4 @@
 import express from 'express';
-import mongoose from 'mongoose';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger';
@@ -10,7 +9,6 @@ import { logMiddleware } from './middleware/logger';
 import dotenv from 'dotenv';
 import { assertJwtSecret } from './config/jwt';
 
-// Importy z przeniesionych modułów
 import { personsController } from './controllers/personsController';
 import { todosController } from './todo/controllers/todos.controller';
 
@@ -23,24 +21,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(logMiddleware); 
-
-const swaggerOptions = {
-  definition: {
-    openapi: '3.0.0',
-    info: {
-      title: 'PAI2 API',
-      version: '1.0.0',
-      description: 'API do zarządzania przedmiotami i osobami'
-    },
-    servers: [
-      {
-        url: `http://localhost:${process.env.PORT || 5001}`,
-        description: 'Serwer deweloperski'
-      }
-    ]
-  },
-  apis: ['./src/routes/*.ts', './src/**/*.ts']
-};
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 

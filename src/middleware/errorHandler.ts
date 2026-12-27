@@ -13,11 +13,24 @@ export class AppError extends Error {
 
 // Middleware do obsługi błędów
 export const errorHandler = (err: any, req: Request, res: Response, next: NextFunction) => {
-  err.statusCode = err.statusCode || 500;
-  err.status = err.status || 'error';
+  let statusCode = err?.statusCode || 500;
+  let message = err?.message;
 
-  res.status(err.statusCode).json({
-    status: err.status,
-    message: err.message
-  });
+  if (err?.name === 'ValidationError') {
+    statusCode = 400;
+  } else if (err?.code === 11000) {
+    statusCode = 400;
+    message = 'Rekord o takich danych już istnieje';
+  } else if (err?.type === 'entity.parse.failed') {
+    statusCode = 400;
+    message = 'Nieprawidłowy format JSON';
+  }
+
+  // Szczegóły błędów serwera zostają w logu
+  if (statusCode >= 500) {
+    console.error(err);
+    message = 'Wewnętrzny błąd serwera';
+  }
+
+  res.status(statusCode).json({ status: 'error', message });
 }; 

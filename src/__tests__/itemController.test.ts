@@ -1,116 +1,80 @@
 import { Request, Response } from 'express';
-import { createItem, getItems, getItemById, updateItem, deleteItem } from '../controllers/itemController';
+import { createItem, getItems, getItem, updateItem, deleteItem } from '../controllers/itemController';
 import Item from '../models/itemModel';
-import mongoose from 'mongoose';
 
 jest.mock('../models/itemModel');
 
+const mockedItem = Item as unknown as jest.Mock & {
+  find: jest.Mock;
+  findOne: jest.Mock;
+  findOneAndUpdate: jest.Mock;
+  findOneAndDelete: jest.Mock;
+};
+
 describe('Item Controller', () => {
-  let mockRequest: Partial<Request>;
-  let mockResponse: Partial<Response>;
-  let mockNext: jest.Mock;
+  let res: { json: jest.Mock; status: jest.Mock };
+  const run = (handler: Function, req: Partial<Request>) => handler(req as Request, res as unknown as Response);
 
   beforeEach(() => {
-    mockRequest = {};
-    mockResponse = {
-      json: jest.fn(),
-      status: jest.fn().mockReturnThis(),
-    };
-    mockNext = jest.fn();
-  });
-
-  afterEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
+    res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
   });
 
   describe('createItem', () => {
-    it('powinien utworzyć nowy przedmiot', async () => {
-      const mockItem = {
-        id: 1,
-        name: 'Test Item',
-        description: 'Test Description',
-        price: 99.99,
-      };
+    const body = { name: 'Test Item', description: 'Test Description', price: 99.99 };
 
-      (Item.findOne as jest.Mock).mockResolvedValue(null);
-      (Item.create as jest.Mock).mockResolvedValue(mockItem);
+    it('powinien utworzyć przedmiot z kolejnym numerem id', async () => {
+      const save = jest.fn().mockResolvedValue(undefined);
+      mockedItem.findOne.mockReturnValue({ sort: jest.fn().mockResolvedValue({ id: 7 }) });
+      mockedItem.mockImplementation((data) => ({ ...data, save }));
 
-      mockRequest.body = {
-        name: 'Test Item',
-        description: 'Test Description',
-        price: 99.99,
-      };
+      await run(createItem, { body });
 
-      await createItem(mockRequest as Request, mockResponse as Response, mockNext);
-
-      expect(mockResponse.status).toHaveBeenCalledWith(201);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        status: 'success',
-        data: mockItem,
-      });
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(res.status).toHaveBeenCalledWith(201);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ id: 8, ...body }));
     });
 
-    it('powinien zwrócić błąd przy nieprawidłowych danych', async () => {
-      mockRequest.body = {
-        name: '',
-        description: '',
-        price: -1,
-      };
+    it('powinien nadać id 1 pierwszemu przedmiotowi', async () => {
+      mockedItem.findOne.mockReturnValue({ sort: jest.fn().mockResolvedValue(null) });
+      mockedItem.mockImplementation((data) => ({ ...data, save: jest.fn() }));
 
-      await createItem(mockRequest as Request, mockResponse as Response, mockNext);
+      await run(createItem, { body });
 
-      expect(mockResponse.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+    });
+
+    it('powinien zwrócić 500 przy błędzie bazy', async () => {
+      mockedItem.findOne.mockReturnValue({ sort: jest.fn().mockRejectedValue(new Error('db')) });
+
+      await run(createItem, { body });
+
+      expect(res.status).toHaveBeenCalledWith(500);
     });
   });
 
-  describe('getItems', () => {
-    it('powinien zwrócić listę przedmiotów', async () => {
-      const mockItems = [
-        { id: 1, name: 'Item 1', description: 'Desc 1', price: 10 },
-        { id: 2, name: 'Item 2', description: 'Desc 2', price: 20 },
-      ];
+  it('getItems powinien zwrócić listę przedmiotów', async () => {
+    const items = [{ id: 1, name: 'Item 1' }, { id: 2, name: 'Item 2' }];
+    mockedItem.find.mockReturnValue({ sort: jest.fn().mockResolvedValue(items) });
 
-      (Item.find as jest.Mock).mockResolvedValue(mockItems);
+    await run(getItems, {});
 
-      await getItems(mockRequest as Request, mockResponse as Response, mockNext);
-
-      expect(mockResponse.status).toHaveBeenCalledWith(200);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        status: 'success',
-        results: mockItems.length,
-        data: mockItems,
-      });
-    });
+    expect(res.json).toHaveBeenCalledWith(items);
   });
 
-  describe('getItemById', () => {
-    it('powinien zwrócić przedmiot po ID', async () => {
-      const mockItem = {
-        id: 1,
-        name: 'Test Item',
-        description: 'Test Description',
-        price: 99.99,
-      };
+  it.each([
+    ['getItem', getItem, 'findOne'],
+    ['updateItem', updateItem, 'findOneAndUpdate'],
+    ['deleteItem', deleteItem, 'findOneAndDelete']
+  ] as const)('%s: istniejący przedmiot zwraca dane, brakujący 404', async (_name, handler, method) => {
+    const req = { params: { id: '1' }, body: {} };
+    mockedItem[method].mockResolvedValueOnce({ id: 1, name: 'Item 1' });
+    await run(handler, req);
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledTimes(1);
 
-      (Item.findOne as jest.Mock).mockResolvedValue(mockItem);
-      mockRequest.params = { id: '1' };
-
-      await getItemById(mockRequest as Request, mockResponse as Response, mockNext);
-
-      expect(mockResponse.status).toHaveBeenCalledWith(200);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        status: 'success',
-        data: mockItem,
-      });
-    });
-
-    it('powinien zwrócić błąd gdy przedmiot nie istnieje', async () => {
-      (Item.findOne as jest.Mock).mockResolvedValue(null);
-      mockRequest.params = { id: '999' };
-
-      await getItemById(mockRequest as Request, mockResponse as Response, mockNext);
-
-      expect(mockResponse.status).toHaveBeenCalledWith(404);
-    });
+    mockedItem[method].mockResolvedValueOnce(null);
+    await run(handler, req);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
-}); 
+});

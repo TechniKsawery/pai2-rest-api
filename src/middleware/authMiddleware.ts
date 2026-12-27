@@ -13,12 +13,13 @@ declare global {
   }
 }
 
-export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
+export const authMiddleware = (req: Request, res: Response, next: NextFunction): void => {
   try {
     const token = req.headers.authorization?.split(' ')[1];
 
     if (!token) {
-      return res.status(401).json({ message: 'Brak tokenu autoryzacyjnego' });
+      res.status(401).json({ message: 'Brak tokenu autoryzacyjnego' });
+      return;
     }
 
     const decoded = jwt.verify(token, getJwtSecret()) as { userId: string };

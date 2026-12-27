@@ -3,6 +3,8 @@ import jwt from 'jsonwebtoken';
 import { getJwtSecret } from '../config/jwt';
 import { UserModel } from '../person/models/person.model';
 import { authMiddleware } from '../middleware/authMiddleware';
+import { authLimiter } from '../middleware/rateLimit';
+import { validateLogin, validatePersonMiddleware, validateRegister, validateUpdateMe } from '../validation/personsValidation';
 
 
 export const personsController = Router();
@@ -101,7 +103,13 @@ export const updateMe = async (req: Request, res: Response, next: NextFunction):
 
     if (firstName) user.firstName = firstName;
     if (lastName) user.lastName = lastName;
-    if (email) user.email = email;
+    if (email && email !== user.email) {
+      if (await UserModel.findOne({ email })) {
+        res.status(400).json({ message: 'Użytkownik z tym emailem już istnieje' });
+        return;
+      }
+      user.email = email;
+    }
 
     await user.save();
 
@@ -133,8 +141,9 @@ export const deleteMe = async (req: Request, res: Response, next: NextFunction):
 };
 
 
-personsController.post('/register', register);
-personsController.post('/login', login);
-personsController.get('/me', getMe);
-personsController.put('/me', updateMe);
-personsController.delete('/me', deleteMe); 
+personsController.post('/register', authLimiter, validateRegister, validatePersonMiddleware, register);
+personsController.post('/login', authLimiter, validateLogin, validatePersonMiddleware, login);
+personsController.get('/me', authMiddleware, getMe);
+personsController.put('/me', authMiddleware, validateUpdateMe, validatePersonMiddleware, updateMe);
+personsController.delete('/me', authMiddleware, deleteMe);
+ 

@@ -13,8 +13,8 @@ const router = Router();
 router.post('/register', register);
 router.post('/login', login);
 
-router.get('/me', getMe);
-router.put('/me', updateMe);
-router.delete('/me', deleteMe);
+router.get('/me', authMiddleware, getMe);
+router.put('/me', authMiddleware, updateMe);
+router.delete('/me', authMiddleware, deleteMe);
 
 export default router; 

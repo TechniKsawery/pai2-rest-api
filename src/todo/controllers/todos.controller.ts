@@ -19,52 +19,41 @@ todosController.get("/", (req: Request, res: Response) => {
 });
 
 todosController.post("/", (req: Request, res: Response) => {
-	const data = req.body;
-	todos.push(data);
+	const todo = req.body?.todo;
+	if (typeof todo !== "string" || !todo.trim()) {
+		res
+			.status(StatusCodes.BAD_REQUEST)
+			.json({ message: "field 'todo' is required" });
+		return;
+	}
+	const id = Math.max(0, ...todos.map((ele) => ele.id)) + 1;
+	todos.push({ id, todo: todo.trim() });
 	res.status(StatusCodes.CREATED).send(todos);
 });
 
 todosController.delete("/:id", (req: Request, res: Response) => {
-	try {
-		if (!req.params.id) {
-			res
-				.status(StatusCodes.BAD_REQUEST)
-				.json({ message: "could not found params id" });
-		}
-		const id = Number.parseInt(req.params.id);
-		const todo = todos.find((ele) => ele.id === id);
-		if (!todo) {
-			res.status(StatusCodes.NOT_FOUND).send();
-		}
-		todos = todos.filter((ele) => {
-			ele.id !== id;
-		});
-
-		res.status(StatusCodes.OK).json({ message: "to do deleted" });
-	} catch (err) {
-		res.status(StatusCodes.INTERNAL_SERVER_ERROR);
+	const id = Number(req.params.id);
+	if (!todos.some((ele) => ele.id === id)) {
+		res.status(StatusCodes.NOT_FOUND).json({ message: "to do not found" });
+		return;
 	}
+	todos = todos.filter((ele) => ele.id !== id);
+	res.status(StatusCodes.OK).json({ message: "to do deleted" });
 });
 
-// app.patch("/todos/:id",(req:Request,res:Response)=>{
-//   try{
-
-//       if(!req.params.id){
-//         res.status(400).json({message:"could not found params id"})
-//       }
-//       const id = Number.parseInt(req.params.id)
-//       const todo = todos.find((ele)=>ele.id === id)
-//       if(!todo){
-//         res.status(404).send()
-//       }
-//       todos = todos.map((todo) => {
-//         if(todo.id == req.params.id)
-//     })
-
-//       res.status(200).json(todos)
-
-//   }
-//   catch(err){
-//     res.status(500)
-//   }
-// })
+todosController.patch("/:id", (req: Request, res: Response) => {
+	const todo = req.body?.todo;
+	if (typeof todo !== "string" || !todo.trim()) {
+		res
+			.status(StatusCodes.BAD_REQUEST)
+			.json({ message: "field 'todo' is required" });
+		return;
+	}
+	const found = todos.find((ele) => ele.id === Number(req.params.id));
+	if (!found) {
+		res.status(StatusCodes.NOT_FOUND).json({ message: "to do not found" });
+		return;
+	}
+	found.todo = todo.trim();
+	res.status(StatusCodes.OK).json(found);
+});

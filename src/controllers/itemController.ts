@@ -53,7 +53,7 @@ export const updateItem = async (req: any, res: any) => {
         description: req.body.description,
         price: req.body.price
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!item) {

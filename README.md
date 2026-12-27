@@ -10,7 +10,7 @@ Projekt zawiera dokumentację **Swagger**, middleware do logowania i obsługi b�
   - logger requestów
   - centralny error handler
 - Dokumentacja API przez Swagger UI
-- Testy (Jest) — jeśli dostępne w `src/__tests__`
+- Testy (Jest) w `src/__tests__`
 
 ## Stack
 - TypeScript
@@ -51,7 +51,8 @@ Utwórz plik `.env` na podstawie `.env.example`:
 
 ```env
 PORT=5001
-MONGODB_URI=<twoj_uri_mongodb>
+MONGO_URI=<twoj_uri_mongodb>
+JWT_SECRET=<wymagany; wygeneruj: openssl rand -hex 32>
 ```
 
 > **Ważne:** nie commituj prawdziwych haseł/URI do repozytorium.
@@ -60,6 +61,7 @@ MONGODB_URI=<twoj_uri_mongodb>
 ```bash
 npm run dev
 ```
+Wersja produkcyjna: `npm run build`, a potem `npm start`.
 
 Aplikacja domyślnie działa pod:
 `http://localhost:5001`

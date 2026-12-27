@@ -1,16 +1,2 @@
-import type { Request, Response, NextFunction } from "express";
-import { StatusCodes } from "http-status-codes";
-
-export const authMiddleware = (
-	request: Request,
-	response: Response,
-	next: NextFunction,
-) => {
-	const isAuth = Boolean(Math.round(Math.random()));
-
-	if (isAuth) {
-		next();
-	} else {
-		response.status(StatusCodes.UNAUTHORIZED).send();
-	}
-};
+// Dawniej: losowa "autoryzacja" (Math.random) na potrzeby ćwiczeń. Teraz prawdziwa weryfikacja JWT.
+export { authMiddleware } from '../../middleware/authMiddleware';

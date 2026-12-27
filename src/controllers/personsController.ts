@@ -1,9 +1,11 @@
 import { Request, Response, NextFunction, Router } from 'express';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/jwt';
 import { UserModel } from '../person/models/person.model';
 import { authMiddleware } from '../middleware/authMiddleware';
+import { authLimiter } from '../middleware/rateLimit';
+import { validateLogin, validatePersonMiddleware, validateRegister, validateUpdateMe } from '../validation/personsValidation';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 export const personsController = Router();
 
@@ -26,7 +28,7 @@ export const register = async (req: Request, res: Response, next: NextFunction):
 
     await user.save();
 
-    const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '24h' });
+    const token = jwt.sign({ userId: user._id }, getJwtSecret(), { expiresIn: '24h' });
 
     res.status(201).json({
       message: 'Użytkownik został zarejestrowany',
@@ -59,7 +61,7 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
       return;
     }
 
-    const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '24h' });
+    const token = jwt.sign({ userId: user._id }, getJwtSecret(), { expiresIn: '24h' });
 
     res.json({
       message: 'Zalogowano pomyślnie',
@@ -101,7 +103,13 @@ export const updateMe = async (req: Request, res: Response, next: NextFunction):
 
     if (firstName) user.firstName = firstName;
     if (lastName) user.lastName = lastName;
-    if (email) user.email = email;
+    if (email && email !== user.email) {
+      if (await UserModel.findOne({ email })) {
+        res.status(400).json({ message: 'Użytkownik z tym emailem już istnieje' });
+        return;
+      }
+      user.email = email;
+    }
 
     await user.save();
 
@@ -133,8 +141,9 @@ export const deleteMe = async (req: Request, res: Response, next: NextFunction):
 };
 
 
-personsController.post('/register', register);
-personsController.post('/login', login);
-personsController.get('/me', getMe);
-personsController.put('/me', updateMe);
-personsController.delete('/me', deleteMe); 
+personsController.post('/register', authLimiter, validateRegister, validatePersonMiddleware, register);
+personsController.post('/login', authLimiter, validateLogin, validatePersonMiddleware, login);
+personsController.get('/me', authMiddleware, getMe);
+personsController.put('/me', authMiddleware, validateUpdateMe, validatePersonMiddleware, updateMe);
+personsController.delete('/me', authMiddleware, deleteMe);
+ 

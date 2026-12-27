@@ -10,6 +10,15 @@ import {
 
 const router = Router();
 
+// Identyfikator w adresie musi być liczbą
+router.param('id', (_req, res, next, value) => {
+  if (!/^\d{1,9}$/.test(value)) {
+    res.status(400).json({ error: 'Nieprawidłowy identyfikator' });
+    return;
+  }
+  next();
+});
+
 /**
  * @swagger
  * tags:

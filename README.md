@@ -1,90 +1,82 @@
-# PAI2: REST API w TypeScript (Express + MongoDB)
+# PAI2: REST API in TypeScript
+
+🇬🇧 English · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md)
 
 [![CI](https://github.com/TechniKsawery/pai2-rest-api/actions/workflows/ci.yml/badge.svg)](https://github.com/TechniKsawery/pai2-rest-api/actions/workflows/ci.yml)
 
-Backend z rejestracją i logowaniem JWT, zarządzaniem przedmiotami oraz listą zadań. Każdy adres jest opisany w Swaggerze i można go wywołać prosto z przeglądarki.
-
-> 🔗 **Demo na żywo:** https://techniksawery.github.io/pai2-rest-api/
+> ▶️ **[Open the live demo](https://techniksawery.github.io/pai2-rest-api/)**
 >
-> GitHub Pages nie uruchamia Node.js, dlatego w demo odpowiada API działające w przeglądarce. Odtwarza statusy i treść odpowiedzi serwera, a dane zostają w `localStorage`.
+> Pick an endpoint, click "Try it out" and then "Execute". GitHub Pages cannot run Node.js, so an API working in the browser responds instead. It reproduces the server's statuses and responses, and data stays in `localStorage`. The endpoint descriptions are in Polish.
 
-## Adresy API
+![Swagger documentation](docs/demo.png)
 
-| Metoda | Adres | Opis | Token |
+A backend with JWT registration and login, item management and a task list. Every endpoint is described in Swagger and can be called from the browser.
+
+## Endpoints
+
+| Method | Path | Description | Token |
 |---|---|---|---|
-| `GET` `POST` | `/api/items` | lista i dodawanie przedmiotów | |
-| `GET` `PUT` `DELETE` | `/api/items/{id}` | jeden przedmiot | |
-| `POST` | `/api/users/register` | rejestracja, zwraca token | |
-| `POST` | `/api/users/login` | logowanie, zwraca token | |
-| `GET` `PUT` `DELETE` | `/api/users/me` | konto zalogowanej osoby | ✔ |
-| `GET` `POST` | `/api/todos` | lista zadań (w pamięci serwera) | |
-| `PATCH` `DELETE` | `/api/todos/{id}` | jedno zadanie | |
+| `GET` `POST` | `/api/items` | list and add items | |
+| `GET` `PUT` `DELETE` | `/api/items/{id}` | one item | |
+| `POST` | `/api/users/register` | sign-up, returns a token | |
+| `POST` | `/api/users/login` | login, returns a token | |
+| `GET` `PUT` `DELETE` | `/api/users/me` | the signed-in user's account | ✔ |
+| `GET` `POST` | `/api/todos` | task list (kept in server memory) | |
+| `PATCH` `DELETE` | `/api/todos/{id}` | one task | |
 
-## Bezpieczeństwo
+## Security
 
-- Hasła zapisywane jako skrót bcrypt, sesja w tokenie JWT ważnym 24 godziny.
-- Serwer nie wystartuje bez własnego `JWT_SECRET`.
-- Walidacja danych wejściowych odrzuca m.in. operatory MongoDB podane zamiast tekstu.
-- Limit 20 nieudanych prób logowania na 15 minut z jednego adresu IP.
-- Szczegóły błędów serwera trafiają do logu, nie do odpowiedzi.
+- Passwords are stored as bcrypt hashes; the session is a JWT valid for 24 hours.
+- The server does not start without your own `JWT_SECRET`.
+- Input validation rejects, among others, MongoDB operators sent instead of text.
+- At most 20 failed logins per 15 minutes from one IP address.
+- Server error details go to the log, not to the response.
 
-## Technologie
+## Stack
 
-TypeScript, Node.js, Express, MongoDB (Mongoose), Swagger UI, Jest i Supertest.
+TypeScript, Node.js, Express, MongoDB (Mongoose), Swagger UI, Jest and Supertest.
 
-## Struktura projektu
+## Running
 
-```text
-src/
-├── app.ts            start serwera
-├── config/           baza danych, klucz JWT, Swagger
-├── controllers/      przedmioty i użytkownicy
-├── todo/             lista zadań
-├── routes/           adresy przedmiotów
-├── models/ person/   modele Mongoose
-├── middleware/       autoryzacja, limit prób, log, obsługa błędów
-├── validation/       reguły express-validator
-└── __tests__/        testy
-demo/                 dokumentacja na GitHub Pages (API w przeglądarce)
-postman/              kolekcje Postman
-```
-
-## Uruchomienie lokalne
-
-### 1) Instalacja
-```bash
-npm install
-```
-
-### 2) Konfiguracja środowiska
-Utwórz plik `.env` na podstawie `.env.example`:
+Create `.env` from `.env.example` and do not commit it:
 
 ```env
 PORT=5001
-MONGO_URI=<twoj_uri_mongodb>
-JWT_SECRET=<wymagany; wygeneruj: openssl rand -hex 32>
+MONGO_URI=<your MongoDB address>
+JWT_SECRET=<required; generate with: openssl rand -hex 32>
 ```
 
-> **Ważne:** nie commituj prawdziwych haseł/URI do repozytorium.
-
-### 3) Start aplikacji
 ```bash
+npm install
 npm run dev
 ```
-Wersja produkcyjna: `npm run build`, a potem `npm start`.
 
-Aplikacja domyślnie działa pod:
-`http://localhost:5001`
+The API runs at `http://localhost:5001` and its documentation at `http://localhost:5001/api-docs`. Production version: `npm run build`, then `npm start`.
 
-## Dokumentacja API
-Swagger UI:
-`http://localhost:5001/api-docs`
+## Tests and demo
 
-## Testy i demo
 ```bash
-npm test              # testy Jest
-npm run build:demo    # statyczne demo w katalogu site/
+npm test              # Jest tests
+npm run build:demo    # static demo in site/
 ```
 
-## Autor
-Ksawery Bloch
+## Structure
+
+```text
+src/
+├── app.ts            server start
+├── config/           database, JWT key, Swagger
+├── controllers/      items and users
+├── todo/             task list
+├── routes/           item routes
+├── models/ person/   Mongoose models
+├── middleware/       authorisation, login limit, logging, errors
+├── validation/       express-validator rules
+└── __tests__/        tests
+demo/                 GitHub Pages documentation (API in the browser)
+postman/              Postman collections
+```
+
+## Author
+
+Ksawery Bloch, [@TechniKsawery](https://github.com/TechniKsawery)
